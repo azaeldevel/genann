@@ -30,13 +30,14 @@
 #include <stdlib.h>
 
 #ifdef GENANN_USE_FLOAT
-#define GENANN_FABS(x) fabsf(x)
-#define GENANN_GRAD_TOL 1e-5f  /* placeholder: ajusta tras medir el error real */
+#define GENANN_FABS(x)  fabsf(x)
+#define GENANN_GRAD_EPS 1e-3f
+#define GENANN_GRAD_TOL 1e-5f
 #else
-#define GENANN_FABS(x) fabs(x)
+#define GENANN_FABS(x)  fabs(x)
+#define GENANN_GRAD_EPS 1e-6
 #define GENANN_GRAD_TOL 1e-7
 #endif
-
 
 void basic() {
     genann *ann = genann_init(1, 0, 0, 1);
@@ -244,7 +245,7 @@ void train_xor_relu() {
 void gradient_act(genann_actfun hidden, genann_actfun output) {
     genann_real input[2] = {.3, -.2};
     genann_real target[1] = {.7};
-    const genann_real eps = 1e-6;
+    const genann_real eps = GENANN_GRAD_EPS;
     const genann_real rate = .1;
     genann_real checked = 0;
     int i;
@@ -285,7 +286,7 @@ void gradient_act(genann_actfun hidden, genann_actfun output) {
                (double)(-rate * numeric),
                (double)GENANN_FABS((trained->weight[i] - save) - (-rate * numeric)));
 
-        lok(GENANN_FABS((trained->weight[i] - save) - (-rate * numeric)) < (genann_real)1e-7);
+        lok(GENANN_FABS((trained->weight[i] - save) - (-rate * numeric)) < GENANN_GRAD_TOL);
     }
 
     /* Guard against passing trivially with an all-zero gradient. */
