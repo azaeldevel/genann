@@ -280,12 +280,6 @@ void gradient_act(genann_actfun hidden, genann_actfun output) {
         numeric = (e1 - e2) / (2 * eps);
         checked += GENANN_FABS(numeric);
 
-        printf("w[%d]: delta=%.9e num=%.9e diff=%.9e\n",
-               i,
-               (double)(trained->weight[i] - save),
-               (double)(-rate * numeric),
-               (double)GENANN_FABS((trained->weight[i] - save) - (-rate * numeric)));
-
         lok(GENANN_FABS((trained->weight[i] - save) - (-rate * numeric)) < GENANN_GRAD_TOL);
     }
 
