@@ -33,15 +33,30 @@
 extern "C" {
 #endif
 
+#ifdef GENANN_USE_FLOAT
+    #define GENANN_SCAN_FMT  " %e"
+    #define GENANN_PRINT_FMT " %.9e"
+#else
+    #define GENANN_SCAN_FMT  " %le"
+    #define GENANN_PRINT_FMT " %.20e"
+#endif
+
+
+#ifdef GENANN_USE_FLOAT
+typedef float genann_real;
+#else
+typedef double genann_real;
+#endif
+
 #ifndef GENANN_RANDOM
 /* We use the following for uniform random numbers between 0 and 1.
  * If you have a better function, redefine this macro. */
-#define GENANN_RANDOM() (((double)rand())/RAND_MAX)
+#define GENANN_RANDOM() (((genann_real)rand())/RAND_MAX)
 #endif
 
 struct genann;
 
-typedef double (*genann_actfun)(const struct genann *ann, double a);
+typedef genann_real (*genann_actfun)(const struct genann *ann, genann_real a);
 
 typedef struct genann {
     /* How many inputs, outputs, and hidden neurons. */
@@ -60,13 +75,13 @@ typedef struct genann {
     int total_neurons;
 
     /* All weights (total_weights long). */
-    double *weight;
+    genann_real *weight;
 
     /* Stores input array and output of each neuron (total_neurons long). */
-    double *output;
+    genann_real *output;
 
     /* Stores delta of each hidden and output neuron (total_neurons - inputs long). */
-    double *delta;
+    genann_real *delta;
 
 } genann;
 
@@ -86,21 +101,21 @@ genann *genann_copy(genann const *ann);
 void genann_free(genann *ann);
 
 /* Runs the feedforward algorithm to calculate the ann's output. */
-double const *genann_run(genann const *ann, double const *inputs);
+genann_real const *genann_run(genann const *ann, genann_real const *inputs);
 
 /* Does a single backprop update. */
-void genann_train(genann const *ann, double const *inputs, double const *desired_outputs, double learning_rate);
+void genann_train(genann const *ann, genann_real const *inputs, genann_real const *desired_outputs, genann_real learning_rate);
 
 /* Saves the ann. */
 void genann_write(genann const *ann, FILE *out);
 
 void genann_init_sigmoid_lookup(const genann *ann);
-double genann_act_sigmoid(const genann *ann, double a);
-double genann_act_sigmoid_cached(const genann *ann, double a);
-double genann_act_threshold(const genann *ann, double a);
-double genann_act_linear(const genann *ann, double a);
-double genann_act_tanh(const genann *ann, double a);
-double genann_act_relu(const genann *ann, double a);
+genann_real genann_act_sigmoid(const genann *ann, genann_real a);
+genann_real genann_act_sigmoid_cached(const genann *ann, genann_real a);
+genann_real genann_act_threshold(const genann *ann, genann_real a);
+genann_real genann_act_linear(const genann *ann, genann_real a);
+genann_real genann_act_tanh(const genann *ann, genann_real a);
+genann_real genann_act_relu(const genann *ann, genann_real a);
 
 
 #ifdef __cplusplus

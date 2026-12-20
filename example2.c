@@ -12,8 +12,8 @@ int main(int argc, char *argv[])
     srand(time(0));
 
     /* Input and expected out data for the XOR function. */
-    const double input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
-    const double output[4] = {0, 1, 1, 0};
+    const genann_real input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
+    const genann_real output[4] = {0, 1, 1, 0};
     int i;
 
     /* New network with 2 inputs,
@@ -21,8 +21,8 @@ int main(int argc, char *argv[])
      * and 1 output. */
     genann *ann = genann_init(2, 1, 2, 1);
 
-    double err;
-    double last_err = 1000;
+    genann_real err;
+    genann_real last_err = 1000;
     int count = 0;
 
     do {

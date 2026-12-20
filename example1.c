@@ -13,8 +13,8 @@ int main(int argc, char *argv[])
     srand(time(0));
 
     /* Input and expected out data for the XOR function. */
-    const double input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
-    const double output[4] = {0, 1, 1, 0};
+    const genann_real input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
+    const genann_real output[4] = {0, 1, 1, 0};
     int i;
 
     /* New network with 2 inputs,
@@ -31,10 +31,10 @@ int main(int argc, char *argv[])
     }
 
     /* Run the network and see what it predicts. */
-    printf("Output for [%1.f, %1.f] is %1.f.\n", input[0][0], input[0][1], *genann_run(ann, input[0]));
-    printf("Output for [%1.f, %1.f] is %1.f.\n", input[1][0], input[1][1], *genann_run(ann, input[1]));
-    printf("Output for [%1.f, %1.f] is %1.f.\n", input[2][0], input[2][1], *genann_run(ann, input[2]));
-    printf("Output for [%1.f, %1.f] is %1.f.\n", input[3][0], input[3][1], *genann_run(ann, input[3]));
+    printf("Output for [%1.f, %1.f] is %.6f.\n", input[0][0], input[0][1], *genann_run(ann, input[0]));
+    printf("Output for [%1.f, %1.f] is %.6f.\n", input[1][0], input[1][1], *genann_run(ann, input[1]));
+    printf("Output for [%1.f, %1.f] is %.6f.\n", input[2][0], input[2][1], *genann_run(ann, input[2]));
+    printf("Output for [%1.f, %1.f] is %.6f.\n", input[3][0], input[3][1], *genann_run(ann, input[3]));
 
     genann_free(ann);
     return 0;

@@ -38,10 +38,10 @@
 /* Bounds the size calculations in genann_init so they cannot overflow. */
 #define GENANN_MAX_DIMENSION (1 << 20)
 
-static const double sigmoid_dom_min = -15.0;
-static const double sigmoid_dom_max = 15.0;
-static double interval;
-static double lookup[LOOKUP_SIZE];
+static const genann_real sigmoid_dom_min = -15;
+static const genann_real sigmoid_dom_max = 15;
+static genann_real interval;
+static genann_real lookup[LOOKUP_SIZE];
 
 #ifdef __GNUC__
 #define likely(x)       __builtin_expect(!!(x), 1)
@@ -55,14 +55,14 @@ static double lookup[LOOKUP_SIZE];
 #endif
 
 
-double genann_act_sigmoid(const genann *ann unused, double a) {
-    if (a < -45.0) return 0;
-    if (a > 45.0) return 1;
-    return 1.0 / (1 + exp(-a));
+genann_real genann_act_sigmoid(const genann *ann unused, genann_real a) {
+    if (a < (genann_real)-45) return 0;
+    if (a > (genann_real)45) return 1;
+    return (genann_real)1 / ((genann_real)1 + (genann_real)exp(-a));
 }
 
 void genann_init_sigmoid_lookup(const genann *ann) {
-        const double f = (sigmoid_dom_max - sigmoid_dom_min) / LOOKUP_SIZE;
+        const genann_real f = (sigmoid_dom_max - sigmoid_dom_min) / LOOKUP_SIZE;
         int i;
 
         interval = LOOKUP_SIZE / (sigmoid_dom_max - sigmoid_dom_min);
@@ -71,13 +71,13 @@ void genann_init_sigmoid_lookup(const genann *ann) {
         }
 }
 
-double genann_act_sigmoid_cached(const genann *ann unused, double a) {
+genann_real genann_act_sigmoid_cached(const genann *ann unused, genann_real a) {
     assert(!isnan(a));
 
     if (a < sigmoid_dom_min) return lookup[0];
     if (a >= sigmoid_dom_max) return lookup[LOOKUP_SIZE - 1];
 
-    size_t j = (size_t)((a-sigmoid_dom_min)*interval+0.5);
+    size_t j = (size_t)((a-sigmoid_dom_min)*interval+ (genann_real)0.5);
 
     /* Because floating point... */
     if (unlikely(j >= LOOKUP_SIZE)) return lookup[LOOKUP_SIZE - 1];
@@ -85,19 +85,19 @@ double genann_act_sigmoid_cached(const genann *ann unused, double a) {
     return lookup[j];
 }
 
-double genann_act_linear(const struct genann *ann unused, double a) {
+genann_real genann_act_linear(const struct genann *ann unused, genann_real a) {
     return a;
 }
 
-double genann_act_threshold(const struct genann *ann unused, double a) {
+genann_real genann_act_threshold(const struct genann *ann unused, genann_real a) {
     return a > 0;
 }
 
-double genann_act_tanh(const struct genann *ann unused, double a) {
-    return tanh(a);
+genann_real genann_act_tanh(const struct genann *ann unused, genann_real a) {
+    return (genann_real)tanh(a);
 }
 
-double genann_act_relu(const struct genann *ann unused, double a) {
+genann_real genann_act_relu(const struct genann *ann unused, genann_real a) {
     return a > 0 ? a : 0;
 }
 
@@ -120,7 +120,7 @@ genann *genann_init(int inputs, int hidden_layers, int hidden, int outputs) {
     if (total_weights > INT_MAX / 32 || total_neurons > INT_MAX / 32) return 0;
 
     /* Allocate extra size for weights, outputs, and deltas. */
-    const int size = sizeof(genann) + sizeof(double) * (total_weights + total_neurons + (total_neurons - inputs));
+    const int size = sizeof(genann) + sizeof(genann_real) * (total_weights + total_neurons + (total_neurons - inputs));
     genann *ret = malloc(size);
     if (!ret) return 0;
 
@@ -133,7 +133,7 @@ genann *genann_init(int inputs, int hidden_layers, int hidden, int outputs) {
     ret->total_neurons = total_neurons;
 
     /* Set pointers. */
-    ret->weight = (double*)((char*)ret + sizeof(genann));
+    ret->weight = (genann_real*)((char*)ret + sizeof(genann));
     ret->output = ret->weight + ret->total_weights;
     ret->delta = ret->output + ret->total_neurons;
 
@@ -165,7 +165,7 @@ genann *genann_read(FILE *in) {
     int i;
     for (i = 0; i < ann->total_weights; ++i) {
         errno = 0;
-        rc = fscanf(in, " %le", ann->weight + i);
+        rc = fscanf(in, GENANN_SCAN_FMT, ann->weight + i);
         if (rc < 1 || errno != 0) {
             perror("fscanf");
             genann_free(ann);
@@ -179,14 +179,14 @@ genann *genann_read(FILE *in) {
 
 
 genann *genann_copy(genann const *ann) {
-    const int size = sizeof(genann) + sizeof(double) * (ann->total_weights + ann->total_neurons + (ann->total_neurons - ann->inputs));
+    const int size = sizeof(genann) + sizeof(genann_real) * (ann->total_weights + ann->total_neurons + (ann->total_neurons - ann->inputs));
     genann *ret = malloc(size);
     if (!ret) return 0;
 
     memcpy(ret, ann, size);
 
     /* Set pointers. */
-    ret->weight = (double*)((char*)ret + sizeof(genann));
+    ret->weight = (genann_real*)((char*)ret + sizeof(genann));
     ret->output = ret->weight + ret->total_weights;
     ret->delta = ret->output + ret->total_neurons;
 
@@ -197,9 +197,9 @@ genann *genann_copy(genann const *ann) {
 void genann_randomize(genann *ann) {
     int i;
     for (i = 0; i < ann->total_weights; ++i) {
-        double r = GENANN_RANDOM();
+        genann_real r = GENANN_RANDOM();
         /* Sets weights from -0.5 to 0.5. */
-        ann->weight[i] = r - 0.5;
+        ann->weight[i] = r - (genann_real)0.5;
     }
 }
 
@@ -210,21 +210,21 @@ void genann_free(genann *ann) {
 }
 
 
-double const *genann_run(genann const *ann, double const *inputs) {
-    double const *w = ann->weight;
-    double *o = ann->output + ann->inputs;
-    double const *i = ann->output;
+genann_real const *genann_run(genann const *ann, genann_real const *inputs) {
+    genann_real const *w = ann->weight;
+    genann_real *o = ann->output + ann->inputs;
+    genann_real const *i = ann->output;
 
     /* Copy the inputs to the scratch area, where we also store each neuron's
      * output, for consistency. This way the first layer isn't a special case. */
-    memcpy(ann->output, inputs, sizeof(double) * ann->inputs);
+    memcpy(ann->output, inputs, sizeof(genann_real) * ann->inputs);
 
     int h, j, k;
 
     if (!ann->hidden_layers) {
-        double *ret = o;
+        genann_real *ret = o;
         for (j = 0; j < ann->outputs; ++j) {
-            double sum = *w++ * -1.0;
+            genann_real sum = *w++ * (genann_real)-1.0;
             for (k = 0; k < ann->inputs; ++k) {
                 sum += *w++ * i[k];
             }
@@ -236,7 +236,7 @@ double const *genann_run(genann const *ann, double const *inputs) {
 
     /* Figure input layer */
     for (j = 0; j < ann->hidden; ++j) {
-        double sum = *w++ * -1.0;
+        genann_real sum = *w++ * (genann_real)-1.0;
         for (k = 0; k < ann->inputs; ++k) {
             sum += *w++ * i[k];
         }
@@ -248,7 +248,7 @@ double const *genann_run(genann const *ann, double const *inputs) {
     /* Figure hidden layers, if any. */
     for (h = 1; h < ann->hidden_layers; ++h) {
         for (j = 0; j < ann->hidden; ++j) {
-            double sum = *w++ * -1.0;
+            genann_real sum = *w++ * (genann_real)-1.0;
             for (k = 0; k < ann->hidden; ++k) {
                 sum += *w++ * i[k];
             }
@@ -258,11 +258,11 @@ double const *genann_run(genann const *ann, double const *inputs) {
         i += ann->hidden;
     }
 
-    double const *ret = o;
+    genann_real const *ret = o;
 
     /* Figure output layer. */
     for (j = 0; j < ann->outputs; ++j) {
-        double sum = *w++ * -1.0;
+        genann_real sum = *w++ * (genann_real)-1.0;
         for (k = 0; k < ann->hidden; ++k) {
             sum += *w++ * i[k];
         }
@@ -280,15 +280,15 @@ double const *genann_run(genann const *ann, double const *inputs) {
 /* Derivative of an activation function, in terms of its output value.
  * Recognizes the built-in activations; any other function is assumed to
  * have the sigmoid's derivative. */
-static double genann_act_derivative(genann_actfun act, double y) {
-    if (act == genann_act_tanh) return 1.0 - y * y;
+static genann_real genann_act_derivative(genann_actfun act, genann_real y) {
+    if (act == genann_act_tanh) return (genann_real)1.0 - y * y;
     if (act == genann_act_relu) return y > 0 ? 1.0 : 0.0;
     if (act == genann_act_linear) return 1.0;
-    return y * (1.0 - y);
+    return y * ((genann_real)1.0 - y);
 }
 
 
-void genann_train(genann const *ann, double const *inputs, double const *desired_outputs, double learning_rate) {
+void genann_train(genann const *ann, genann_real const *inputs, genann_real const *desired_outputs, genann_real learning_rate) {
     /* To begin with, we must run the network forward. */
     genann_run(ann, inputs);
 
@@ -296,9 +296,9 @@ void genann_train(genann const *ann, double const *inputs, double const *desired
 
     /* First set the output layer deltas. */
     {
-        double const *o = ann->output + ann->inputs + ann->hidden * ann->hidden_layers; /* First output. */
-        double *d = ann->delta + ann->hidden * ann->hidden_layers; /* First delta. */
-        double const *t = desired_outputs; /* First desired output. */
+        genann_real const *o = ann->output + ann->inputs + ann->hidden * ann->hidden_layers; /* First output. */
+        genann_real *d = ann->delta + ann->hidden * ann->hidden_layers; /* First delta. */
+        genann_real const *t = desired_outputs; /* First desired output. */
 
 
         /* Set output layer deltas. */
@@ -320,23 +320,23 @@ void genann_train(genann const *ann, double const *inputs, double const *desired
     for (h = ann->hidden_layers - 1; h >= 0; --h) {
 
         /* Find first output and delta in this layer. */
-        double const *o = ann->output + ann->inputs + (h * ann->hidden);
-        double *d = ann->delta + (h * ann->hidden);
+        genann_real const *o = ann->output + ann->inputs + (h * ann->hidden);
+        genann_real *d = ann->delta + (h * ann->hidden);
 
         /* Find first delta in following layer (which may be hidden or output). */
-        double const * const dd = ann->delta + ((h+1) * ann->hidden);
+        genann_real const * const dd = ann->delta + ((h+1) * ann->hidden);
 
         /* Find first weight in following layer (which may be hidden or output). */
-        double const * const ww = ann->weight + ((ann->inputs+1) * ann->hidden) + ((ann->hidden+1) * ann->hidden * (h));
+        genann_real const * const ww = ann->weight + ((ann->inputs+1) * ann->hidden) + ((ann->hidden+1) * ann->hidden * (h));
 
         for (j = 0; j < ann->hidden; ++j) {
 
-            double delta = 0;
+            genann_real delta = 0;
 
             for (k = 0; k < (h == ann->hidden_layers-1 ? ann->outputs : ann->hidden); ++k) {
-                const double forward_delta = dd[k];
+                const genann_real forward_delta = dd[k];
                 const int windex = k * (ann->hidden + 1) + (j + 1);
-                const double forward_weight = ww[windex];
+                const genann_real forward_weight = ww[windex];
                 delta += forward_delta * forward_weight;
             }
 
@@ -349,21 +349,21 @@ void genann_train(genann const *ann, double const *inputs, double const *desired
     /* Train the outputs. */
     {
         /* Find first output delta. */
-        double const *d = ann->delta + ann->hidden * ann->hidden_layers; /* First output delta. */
+        genann_real const *d = ann->delta + ann->hidden * ann->hidden_layers; /* First output delta. */
 
         /* Find first weight to first output delta. */
-        double *w = ann->weight + (ann->hidden_layers
+        genann_real *w = ann->weight + (ann->hidden_layers
                 ? ((ann->inputs+1) * ann->hidden + (ann->hidden+1) * ann->hidden * (ann->hidden_layers-1))
                 : (0));
 
         /* Find first output in previous layer. */
-        double const * const i = ann->output + (ann->hidden_layers
+        genann_real const * const i = ann->output + (ann->hidden_layers
                 ? (ann->inputs + (ann->hidden) * (ann->hidden_layers-1))
                 : 0);
 
         /* Set output layer weights. */
         for (j = 0; j < ann->outputs; ++j) {
-            *w++ += *d * learning_rate * -1.0;
+            *w++ += *d * learning_rate * (genann_real)-1.0;
             for (k = 1; k < (ann->hidden_layers ? ann->hidden : ann->inputs) + 1; ++k) {
                 *w++ += *d * learning_rate * i[k-1];
             }
@@ -379,21 +379,21 @@ void genann_train(genann const *ann, double const *inputs, double const *desired
     for (h = ann->hidden_layers - 1; h >= 0; --h) {
 
         /* Find first delta in this layer. */
-        double const *d = ann->delta + (h * ann->hidden);
+        genann_real const *d = ann->delta + (h * ann->hidden);
 
         /* Find first input to this layer. */
-        double const *i = ann->output + (h
+        genann_real const *i = ann->output + (h
                 ? (ann->inputs + ann->hidden * (h-1))
                 : 0);
 
         /* Find first weight to this layer. */
-        double *w = ann->weight + (h
+        genann_real *w = ann->weight + (h
                 ? ((ann->inputs+1) * ann->hidden + (ann->hidden+1) * (ann->hidden) * (h-1))
                 : 0);
 
 
         for (j = 0; j < ann->hidden; ++j) {
-            *w++ += *d * learning_rate * -1.0;
+            *w++ += *d * learning_rate * (genann_real)-1.0;
             for (k = 1; k < (h == 0 ? ann->inputs : ann->hidden) + 1; ++k) {
                 *w++ += *d * learning_rate * i[k-1];
             }
@@ -410,7 +410,7 @@ void genann_write(genann const *ann, FILE *out) {
 
     int i;
     for (i = 0; i < ann->total_weights; ++i) {
-        fprintf(out, " %.20e", ann->weight[i]);
+        fprintf(out, GENANN_PRINT_FMT, (genann_real)ann->weight[i]);
     }
 }
 

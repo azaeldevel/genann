@@ -35,7 +35,7 @@ void basic() {
     genann *ann = genann_init(1, 0, 0, 1);
 
     lequal(ann->total_weights, 2);
-    double a;
+    genann_real a;
 
 
     a = 0;
@@ -89,8 +89,8 @@ void xor() {
     ann->weight[8] = -1;
 
 
-    double input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
-    double output[4] = {0, 1, 1, 0};
+    genann_real input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
+    genann_real output[4] = {0, 1, 1, 0};
 
     lfequal(output[0], *genann_run(ann, input[0]));
     lfequal(output[1], *genann_run(ann, input[1]));
@@ -104,13 +104,13 @@ void xor() {
 void backprop() {
     genann *ann = genann_init(1, 0, 0, 1);
 
-    double input, output;
+    genann_real input, output;
     input = .5;
     output = 1;
 
-    double first_try = *genann_run(ann, &input);
+    genann_real first_try = *genann_run(ann, &input);
     genann_train(ann, &input, &output, .5);
-    double second_try = *genann_run(ann, &input);
+    genann_real second_try = *genann_run(ann, &input);
     lok(fabs(first_try - output) > fabs(second_try - output));
 
     genann_free(ann);
@@ -118,8 +118,8 @@ void backprop() {
 
 
 void train_and() {
-    double input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
-    double output[4] = {0, 0, 0, 1};
+    genann_real input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
+    genann_real output[4] = {0, 0, 0, 1};
 
     genann *ann = genann_init(2, 0, 0, 1);
 
@@ -142,8 +142,8 @@ void train_and() {
 
 
 void train_or() {
-    double input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
-    double output[4] = {0, 1, 1, 1};
+    genann_real input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
+    genann_real output[4] = {0, 1, 1, 1};
 
     genann *ann = genann_init(2, 0, 0, 1);
     genann_randomize(ann);
@@ -168,8 +168,8 @@ void train_or() {
 
 
 void train_xor() {
-    double input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
-    double output[4] = {0, 1, 1, 0};
+    genann_real input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
+    genann_real output[4] = {0, 1, 1, 0};
 
     genann *ann = genann_init(2, 1, 2, 1);
 
@@ -194,8 +194,8 @@ void train_xor() {
 
 
 void train_xor_act(genann_actfun act) {
-    double input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
-    double output[4] = {0, 1, 1, 0};
+    genann_real input[4][2] = {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
+    genann_real output[4] = {0, 1, 1, 0};
 
     int i, j, r;
     int solved = 0;
@@ -235,11 +235,11 @@ void train_xor_relu() {
 
 
 void gradient_act(genann_actfun hidden, genann_actfun output) {
-    double input[2] = {.3, -.2};
-    double target[1] = {.7};
-    const double eps = 1e-6;
-    const double rate = .1;
-    double checked = 0;
+    genann_real input[2] = {.3, -.2};
+    genann_real target[1] = {.7};
+    const genann_real eps = 1e-6;
+    const genann_real rate = .1;
+    genann_real checked = 0;
     int i;
 
     genann *ann = genann_init(2, 1, 3, 1);
@@ -257,8 +257,8 @@ void gradient_act(genann_actfun hidden, genann_actfun output) {
     /* Each weight update must match the central-difference gradient of
      * the squared error E = (target - out)^2 / 2. */
     for (i = 0; i < ann->total_weights; ++i) {
-        const double save = ann->weight[i];
-        double o, e1, e2, numeric;
+        const genann_real save = ann->weight[i];
+        genann_real o, e1, e2, numeric;
 
         ann->weight[i] = save + eps;
         o = *genann_run(ann, input);
@@ -343,9 +343,9 @@ void copy() {
 
 
 void sigmoid() {
-    double i = -20;
-    const double max = 20;
-    const double d = .0001;
+    genann_real i = -20;
+    const genann_real max = 20;
+    const genann_real d = .0001;
 
     while (i < max) {
         lfequal(genann_act_sigmoid(NULL, i), genann_act_sigmoid_cached(NULL, i));

@@ -1,7 +1,7 @@
-CFLAGS = -Wall -Wshadow -O3 -g -march=native -MMD
+CFLAGS = -Wall -Wshadow -O3 -g -march=native -MMD -Wextra -Wformat -Wunused-parameter -Wdouble-promotion -DGENANN_USE_FLOAT
 LDLIBS = -lm
 
-all: check example1 example2 example3 example4
+all: test example1 example2 example3 example4
 
 test: test.o genann.o
 
