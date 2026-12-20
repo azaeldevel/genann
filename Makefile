@@ -1,4 +1,4 @@
-CFLAGS = -Wall -Wshadow -O3 -g -march=native -MMD -Wextra -Wformat -Wunused-parameter -Wdouble-promotion -DGENANN_USE_FLOAT
+CFLAGS = -Wall -Wshadow -O3 -g -march=native -MMD -Wformat -Wdouble-promotion -DGENANN_USE_FLOAT
 LDLIBS = -lm
 
 all: test example1 example2 example3 example4

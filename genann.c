@@ -410,7 +410,7 @@ void genann_write(genann const *ann, FILE *out) {
 
     int i;
     for (i = 0; i < ann->total_weights; ++i) {
-        fprintf(out, GENANN_PRINT_FMT, (genann_real)ann->weight[i]);
+        fprintf(out, GENANN_PRINT_FMT, (double)ann->weight[i]);
     }
 }
 

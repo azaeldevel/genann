@@ -29,6 +29,13 @@
 #include <math.h>
 #include <stdlib.h>
 
+#ifdef GENANN_USE_FLOAT
+#define GENANN_FABS(x) fabsf(x)
+#define GENANN_GRAD_TOL 1e-5f  /* placeholder: ajusta tras medir el error real */
+#else
+#define GENANN_FABS(x) fabs(x)
+#define GENANN_GRAD_TOL 1e-7
+#endif
 
 
 void basic() {
@@ -208,13 +215,13 @@ void train_xor_act(genann_actfun act) {
 
         for (i = 0; i < 2000; ++i) {
             for (j = 0; j < 4; ++j) {
-                genann_train(ann, input[j], output + j, .5);
+                genann_train(ann, input[j], output + j, (genann_real).5);
             }
         }
 
         solved = 1;
         for (j = 0; j < 4; ++j) {
-            if ((*genann_run(ann, input[j]) > .5) != (output[j] > .5)) solved = 0;
+            if ((*genann_run(ann, input[j]) > (genann_real).5) != (output[j] > (genann_real).5)) solved = 0;
         }
 
         genann_free(ann);
@@ -248,7 +255,7 @@ void gradient_act(genann_actfun hidden, genann_actfun output) {
 
     /* Fixed, varied weights keep this test deterministic. */
     for (i = 0; i < ann->total_weights; ++i) {
-        ann->weight[i] = sin(i * 1.7) * .5;
+        ann->weight[i] = (genann_real)sin(i * 1.7) * (genann_real).5;
     }
 
     genann *trained = genann_copy(ann);
@@ -262,21 +269,27 @@ void gradient_act(genann_actfun hidden, genann_actfun output) {
 
         ann->weight[i] = save + eps;
         o = *genann_run(ann, input);
-        e1 = .5 * (target[0] - o) * (target[0] - o);
+        e1 = (genann_real).5 * (target[0] - o) * (target[0] - o);
 
         ann->weight[i] = save - eps;
         o = *genann_run(ann, input);
-        e2 = .5 * (target[0] - o) * (target[0] - o);
+        e2 = (genann_real).5 * (target[0] - o) * (target[0] - o);
 
         ann->weight[i] = save;
         numeric = (e1 - e2) / (2 * eps);
-        checked += fabs(numeric);
+        checked += GENANN_FABS(numeric);
 
-        lok(fabs((trained->weight[i] - save) - (-rate * numeric)) < 1e-7);
+        printf("w[%d]: delta=%.9e num=%.9e diff=%.9e\n",
+               i,
+               (double)(trained->weight[i] - save),
+               (double)(-rate * numeric),
+               (double)GENANN_FABS((trained->weight[i] - save) - (-rate * numeric)));
+
+        lok(GENANN_FABS((trained->weight[i] - save) - (-rate * numeric)) < (genann_real)1e-7);
     }
 
     /* Guard against passing trivially with an all-zero gradient. */
-    lok(checked > .001);
+    lok(checked > (genann_real).001);
 
     genann_free(ann);
     genann_free(trained);

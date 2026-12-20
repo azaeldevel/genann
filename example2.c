@@ -37,15 +37,15 @@ int main(int argc, char *argv[])
 
         /* Take a random guess at the ANN weights. */
         for (i = 0; i < ann->total_weights; ++i) {
-            ann->weight[i] += ((double)rand())/RAND_MAX-0.5;
+            ann->weight[i] += ((genann_real)rand())/(genann_real)RAND_MAX-(genann_real)0.5;
         }
 
         /* See how we did. */
         err = 0;
-        err += pow(*genann_run(ann, input[0]) - output[0], 2.0);
-        err += pow(*genann_run(ann, input[1]) - output[1], 2.0);
-        err += pow(*genann_run(ann, input[2]) - output[2], 2.0);
-        err += pow(*genann_run(ann, input[3]) - output[3], 2.0);
+        err += (genann_real)pow(*genann_run(ann, input[0]) - output[0], 2.0);
+        err += (genann_real)pow(*genann_run(ann, input[1]) - output[1], 2.0);
+        err += (genann_real)pow(*genann_run(ann, input[2]) - output[2], 2.0);
+        err += (genann_real)pow(*genann_run(ann, input[3]) - output[3], 2.0);
 
         /* Keep these weights if they're an improvement. */
         if (err < last_err) {
@@ -56,15 +56,15 @@ int main(int argc, char *argv[])
             ann = save;
         }
 
-    } while (err > 0.01);
+    } while (err > (genann_real)0.01);
 
     printf("Finished in %d loops.\n", count);
 
     /* Run the network and see what it predicts. */
-    printf("Output for [%1.f, %1.f] is %1.f.\n", input[0][0], input[0][1], *genann_run(ann, input[0]));
-    printf("Output for [%1.f, %1.f] is %1.f.\n", input[1][0], input[1][1], *genann_run(ann, input[1]));
-    printf("Output for [%1.f, %1.f] is %1.f.\n", input[2][0], input[2][1], *genann_run(ann, input[2]));
-    printf("Output for [%1.f, %1.f] is %1.f.\n", input[3][0], input[3][1], *genann_run(ann, input[3]));
+    printf("Output for [%1.f, %1.f] is %1.f.\n", (double)input[0][0], (double)input[0][1], (double)*genann_run(ann, input[0]));
+    printf("Output for [%1.f, %1.f] is %1.f.\n", (double)input[1][0], (double)input[1][1], (double)*genann_run(ann, input[1]));
+    printf("Output for [%1.f, %1.f] is %1.f.\n", (double)input[2][0], (double)input[2][1], (double)*genann_run(ann, input[2]));
+    printf("Output for [%1.f, %1.f] is %1.f.\n", (double)input[3][0], (double)input[3][1], (double)*genann_run(ann, input[3]));
 
     genann_free(ann);
     return 0;

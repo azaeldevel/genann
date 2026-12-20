@@ -101,9 +101,9 @@ int main(int argc, char *argv[])
     int correct = 0;
     for (j = 0; j < samples; ++j) {
         const genann_real *guess = genann_run(ann, input + j*4);
-        if (class[j*3+0] == 1.0) {if (guess[0] > guess[1] && guess[0] > guess[2]) ++correct;}
-        else if (class[j*3+1] == 1.0) {if (guess[1] > guess[0] && guess[1] > guess[2]) ++correct;}
-        else if (class[j*3+2] == 1.0) {if (guess[2] > guess[0] && guess[2] > guess[1]) ++correct;}
+        if (class[j*3+0] == (genann_real)1) {if (guess[0] > guess[1] && guess[0] > guess[2]) ++correct;}
+        else if (class[j*3+1] == (genann_real)1) {if (guess[1] > guess[0] && guess[1] > guess[2]) ++correct;}
+        else if (class[j*3+2] == (genann_real)1) {if (guess[2] > guess[0] && guess[2] > guess[1]) ++correct;}
         else {printf("Logic error.\n"); exit(1);}
     }
 
