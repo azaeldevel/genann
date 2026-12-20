@@ -10,6 +10,12 @@ artificial neural networks (ANN) in C. Its primary focus is on being simple,
 fast, reliable, and hackable. It achieves this by providing only the necessary
 functions and little extra.
 
+#### Updates in This Fork
+This is a modified fork of Genann that remains compatible with the original `double` API by default, while adding:
+- Optional compile-time `float` precision via `-DGENANN_USE_FLOAT` (`genann_real` typedef).
+- Type-matched `fscanf`/`fprintf` formats for `genann_read` and `genann_write` (`" %e"` / `" %.9e"` in `float` mode, `" %le"` / `" %.20e"` in `double` mode).
+- Warning-clean builds for the test suite and examples with `-Wformat -Wdouble-promotion`, including `float`-appropriate tolerances in `test.c`.
+
 ## Features
 
 - **C99 with no dependencies**.
@@ -25,6 +31,9 @@ functions and little extra.
 ## Building
 
 Genann is self-contained in two files: `genann.c` and `genann.h`. To use Genann, simply add those two files to your project.
+To build with `float` instead of `double`, pass `-DGENANN_USE_FLOAT` when compiling every source file that includes `genann.h`:
+
+    cc -DGENANN_USE_FLOAT your_app.c genann.c -lm -o your_app
 
 ## Example Code
 
@@ -171,3 +180,5 @@ I recommend the [FANN library](http://leenissen.dk/fann/wp/). Another
 good library is Peter van Rossum's [Lightweight Neural
 Network](http://lwneuralnet.sourceforge.net/), which despite its name, is
 heavier and has more features than Genann.
+
+Pull requests, bug reports, and improvements are welcome in this fork. Feel free to open an issue or PR at [github.com/azaeldevel/genann](https://github.com/azaeldevel/genann).
